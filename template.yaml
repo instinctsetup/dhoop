@@ -1,0 +1,142 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Dhoop - hour-by-hour winter fog, cold and wet risk for outdoor workers.
+  One DynamoDB table, one ingest Lambda on a schedule, one API Lambda behind
+  an HTTP API, one SNS topic for warnings, one S3 bucket for the static page.
+
+Parameters:
+  Stage:
+    Type: String
+    Default: prod
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 60
+    MemorySize: 512
+    Architectures: [arm64]
+
+Resources:
+  DhoopTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "dhoop-hours-${Stage}"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+
+  DhoopTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "dhoop-warnings-${Stage}"
+      DisplayName: Dhoop winter warnings
+
+  DhoopHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: ["GET", "POST"]
+        AllowHeaders: ["content-type"]
+
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: app.ingest.handler
+      Description: Fetches Open-Meteo hourly forecasts, scores them, writes DynamoDB, warns on SNS.
+      Environment:
+        Variables:
+          DHOOP_TABLE: !Ref DhoopTable
+          DHOOP_TOPIC_ARN: !Ref DhoopTopic
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DhoopTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt DhoopTopic.TopicName
+      Events:
+        Hourly:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 hour)
+            Description: Refresh every city's forecast once an hour.
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: lambda/api_handler.handler
+      Description: Serves the JSON API and the static page from DynamoDB.
+      Environment:
+        Variables:
+          DHOOP_TABLE: !Ref DhoopTable
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref DhoopTable
+      Events:
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DhoopHttpApi
+            Path: /
+            Method: GET
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DhoopHttpApi
+            Path: /api/{proxy+}
+            Method: ANY
+        Static:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DhoopHttpApi
+            Path: /{proxy+}
+            Method: GET
+
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadForSite
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub "${SiteBucket.Arn}/*"
+
+Outputs:
+  ApiUrl:
+    Description: HTTP API endpoint. Append /api/cities to check it.
+    Value: !Sub "https://${DhoopHttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+  TableName:
+    Value: !Ref DhoopTable
+  TopicArn:
+    Value: !Ref DhoopTopic
+  SiteBucket:
+    Description: aws s3 sync web/ s3://<bucket> --delete to publish the page.
+    Value: !Ref SiteBucket
+  SiteUrl:
+    Value: !GetAtt SiteBucket.WebsiteURL
