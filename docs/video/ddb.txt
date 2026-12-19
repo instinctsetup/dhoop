@@ -1,0 +1,7 @@
+dynamodb  table: dhoop-hours
+  pk=CITY#bhopal      sk=ADVISORY#2026-12-19    risk=None caution
+  pk=CITY#bhopal      sk=HOUR#2026-12-19T00:00  risk=0.39 caution
+  pk=CITY#bhopal      sk=HOUR#2026-12-19T01:00  risk=0.423 caution
+  pk=CITY#bhopal      sk=HOUR#2026-12-19T02:00  risk=0.472 caution
+  pk=CITY#bhopal      sk=HOUR#2026-12-19T03:00  risk=0.493 caution
+  ... 480 items: 10 cities x 48 hours, plus one advisory per city

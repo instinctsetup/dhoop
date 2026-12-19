@@ -1,0 +1,12 @@
+Delhi     2025-01-13..2025-01-15  dense fog and cold wave
+          hours: {'avoid': 29, 'caution': 12, 'safe': 31}
+          worst dawn hour: 01-15T05:00 avoid 0.97
+Delhi     2025-12-29..2025-12-31  late December fog
+          hours: {'avoid': 29, 'caution': 13, 'safe': 30}
+          worst dawn hour: 12-29T06:00 avoid 0.94
+Lucknow   2025-01-13..2025-01-15  dense fog
+          hours: {'avoid': 29, 'caution': 13, 'safe': 30}
+          worst dawn hour: 01-15T08:00 avoid 0.95
+Delhi     2025-11-18..2025-11-19  mild, should be quiet
+          hours: {'caution': 21, 'safe': 27}
+          worst dawn hour: 11-18T05:00 caution 0.53

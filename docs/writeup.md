@@ -3,7 +3,7 @@
 **AWS Winter Hacks 2026 · solo entry · Mahesh Thakur**
 
 Repo: https://github.com/ursthakurmahesh/dhoop
-Demo video: (link added at submission)
+Demo video: https://youtu.be/Mc1lT0S-D6A
 
 ## The problem
 

@@ -1,0 +1,1 @@
+Same forecast, re-scored for the job, and for asthma, a heart condition, or age. The model is three hazards: fog, from dew point spread, wind and forecast visibility; cold, from apparent temperature; and wet, from rain.

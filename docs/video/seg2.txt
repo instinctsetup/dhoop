@@ -1,0 +1,1 @@
+A weather app tells them it is eight degrees. It does not tell them what they need at five in the morning: is the next hour safe, and when does the fog lift?

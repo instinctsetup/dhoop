@@ -1,0 +1,1 @@
+Underneath, it is AWS. EventBridge wakes an ingest Lambda every hour. It pulls the forecast, scores it, writes one item per city hour into DynamoDB, and publishes to SNS when tomorrow morning is bad. The page reads an API Lambda behind API Gateway, straight from DynamoDB, so a weather outage never takes the app down.

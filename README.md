@@ -5,6 +5,7 @@ work outside in north India, with a shift planner that answers the question they
 *is 6 am safe, or should I start at 10?*
 
 Built for **AWS Winter Hacks 2026** (WeMakeDevs with AWS Builder Center), 17 to 20 December 2026.
+Demo video (1:51): https://youtu.be/Mc1lT0S-D6A
 
 ![Dhoop home](docs/home.png)
 

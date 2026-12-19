@@ -1,0 +1,11 @@
+table dhoop-hours: created
+  delhi: 48 hours, 8 avoid
+  gurugram: 48 hours, 11 avoid
+  noida: 48 hours, 13 avoid
+  jaipur: 48 hours, 0 avoid
+  chandigarh: 48 hours, 2 avoid
+  lucknow: 48 hours, 13 avoid
+  kanpur: 48 hours, 0 avoid
+  varanasi: 48 hours, 6 avoid
+  patna: 48 hours, 5 avoid
+  bhopal: 48 hours, 0 avoid
