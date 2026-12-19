@@ -31,12 +31,12 @@ WORK_TYPES = {
     "rider": {
         "label": "Delivery rider",
         "why": "Two wheels, no shell, and the whole shift is on the road.",
-        "impact": {"fog": 0.95, "cold": 0.85, "rain": 0.45},
+        "impact": {"fog": 0.95, "cold": 0.85, "rain": 0.75},
     },
     "construction": {
         "label": "Construction / site work",
         "why": "Fixed site, long exposure, wet hands and steel - and a dawn commute.",
-        "impact": {"fog": 0.75, "cold": 0.90, "rain": 0.50},
+        "impact": {"fog": 0.75, "cold": 0.90, "rain": 0.55},
     },
     "vendor": {
         "label": "Street vendor",
@@ -51,7 +51,7 @@ WORK_TYPES = {
     "other": {
         "label": "Other outdoor work",
         "why": "A general profile for anyone who cannot move the work indoors.",
-        "impact": {"fog": 0.80, "cold": 0.85, "rain": 0.50},
+        "impact": {"fog": 0.80, "cold": 0.85, "rain": 0.55},
     },
 }
 

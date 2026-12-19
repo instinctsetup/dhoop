@@ -94,6 +94,12 @@ def test_confidence_falls_with_lead_time():
     assert risk.confidence_for(3, False) == "medium"
 
 
+def test_heavy_rain_alone_reaches_avoid_for_a_rider():
+    downpour = row(hour=15, temperature=19, apparent=19, humidity=95, dew_point=18, wind=12,
+                   visibility=6000, precipitation=4.0, precip_probability=95)
+    assert risk.assess_hour(downpour, work="rider")["verdict"] == "avoid"
+
+
 def test_rain_alone_never_reaches_avoid_for_a_guard():
     wet = row(hour=15, temperature=18, apparent=18, humidity=90, dew_point=16, wind=10, visibility=9000, precipitation=2.5, precip_probability=90)
     out = risk.assess_hour(wet, work="guard")

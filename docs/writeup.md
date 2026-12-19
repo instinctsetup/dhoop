@@ -51,8 +51,14 @@ Only free-tier services are used, and the forecast source (Open-Meteo) needs no 
   the first version: the hour-of-day prior was suppressing a low visibility forecast, the dew-point
   ramp was far too generous (6 C instead of 2.5 C), and the weighted average meant fog alone could
   never reach *avoid* for any job. All three are fixed and covered by tests.
-- **Gemini** - second-opinion review of the scoring change.
-- **Muse** - research on winter fog behaviour and the shape of the user's day.
+- **Gemini** - second-opinion review of the scoring change. It caught that a rider's rain factor was
+  too low for heavy rain ever to reach *avoid* on two wheels (0.45, now 0.75), and it proposed the
+  sanity check that became `scripts/calibrate.py`.
+
+The bands were then checked against real archived mornings rather than left as invented numbers:
+Delhi on 13-15 January 2025 and 29-31 December 2025, and Lucknow on 13-15 January 2025 (all
+documented fog and cold-wave spells) put their worst dawn hour at 0.94 to 0.97, deep in the avoid
+band, while an ordinary mild day in Delhi on 18 November 2025 never got past 0.53.
 
 ## What is honest about it
 

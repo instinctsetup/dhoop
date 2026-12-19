@@ -52,6 +52,20 @@ Every hour also carries a confidence level, derived from forecast lead time and 
 visibility was in the forecast at all. An hour 30 hours out is a planning hint, not a promise, and
 the page says so.
 
+### Calibration
+
+The bands are checked against real mornings from the Open-Meteo archive rather than invented
+(`python -m scripts.calibrate`):
+
+| Days | What they were | Worst dawn hour | Result |
+| --- | --- | --- | --- |
+| Delhi, 13-15 Jan 2025 | dense fog and cold wave | 0.97, avoid | 29 hours avoid, 31 safe |
+| Delhi, 29-31 Dec 2025 | late December fog | 0.94, avoid | 29 avoid, 30 safe |
+| Lucknow, 13-15 Jan 2025 | dense fog | 0.95, avoid | 29 avoid, 30 safe |
+| Delhi, 18-19 Nov 2025 | mild, should be quiet | 0.53, caution | 0 avoid, 27 safe |
+
+A known bad morning lands deep in the avoid band, and a mild November day never reaches it.
+
 ## Where AWS fits
 
 ```
@@ -142,9 +156,9 @@ template.yaml      SAM template: DynamoDB, Lambda x2, HTTP API, SNS, S3, EventBr
 
 ## AI tools used
 
-Built with Claude (architecture review and code review), Gemini (second-opinion review) and Muse
-for research, alongside the agent that wrote and tested the code. The write-up lists what each was
-used for.
+Built with Claude (Sonnet, via arena.ai) for architecture and model review, and Gemini for a
+second-opinion review of the scoring change, alongside the agent that wrote and tested the code.
+The write-up lists exactly what each one changed.
 
 ## Licence
 
