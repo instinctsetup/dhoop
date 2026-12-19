@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dhoop - is it safe to work outside this winter morning?</title>
+<meta name="description" content="Hour-by-hour fog, cold and wet risk for outdoor workers in north India, with a shift planner." />
+<link rel="stylesheet" href="/styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffcc66'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="sun" aria-hidden="true"></span>
+    <span class="wordmark">dhoop</span>
+    <span class="tagline">Know before you step out.</span>
+  </div>
+  <div class="meta-line">
+    <span id="stamp" class="stamp">loading forecast</span>
+    <span class="chip">Open-Meteo hourly forecast</span>
+  </div>
+</header>
+
+<main>
+  <section class="cities" aria-labelledby="cities-title">
+    <h2 id="cities-title">Where are you working?</h2>
+    <div id="city-grid" class="city-grid"></div>
+  </section>
+
+  <section class="now-card" id="now-card">
+    <div class="now-head">
+      <div>
+        <h2 id="city-name">Delhi</h2>
+        <p id="city-state" class="muted">Delhi</p>
+      </div>
+      <div class="now-verdict" id="now-verdict">
+        <span class="verdict-pill" id="verdict-pill">--</span>
+        <span class="muted small" id="verdict-note">right now</span>
+      </div>
+    </div>
+
+    <div class="now-body">
+      <div class="temp-block">
+        <div class="temp" id="now-temp">--</div>
+        <div class="muted small" id="now-feels">feels like --</div>
+        <div class="muted small" id="now-wind">wind --</div>
+      </div>
+      <p class="reason" id="now-reason">Loading the next 48 hours.</p>
+    </div>
+
+    <div class="strip-wrap">
+      <div class="strip" id="strip" role="img" aria-label="Hourly risk for the next 48 hours"></div>
+      <div class="strip-labels" id="strip-labels"></div>
+    </div>
+    <div class="legend">
+      <span><i class="dot safe"></i> safe</span>
+      <span><i class="dot caution"></i> caution</span>
+      <span><i class="dot avoid"></i> avoid</span>
+      <span class="muted" id="confidence-note">Forecast skill drops after 30 hours; those bars are planning hints.</span>
+    </div>
+  </section>
+
+  <section class="planner" aria-labelledby="planner-title">
+    <h2 id="planner-title">Plan a shift</h2>
+    <p class="muted">Same forecast, scored for the job you actually do. The weighting changes, the weather does not.</p>
+    <form id="plan-form" class="plan-form">
+      <label>Start
+        <input type="time" id="start" value="06:00" required />
+      </label>
+      <label>End
+        <input type="time" id="end" value="14:00" required />
+      </label>
+      <label>Work
+        <select id="work"></select>
+      </label>
+      <label>Sensitivity
+        <select id="sensitivity"></select>
+      </label>
+      <button type="submit" id="plan-btn">Plan my shift</button>
+    </form>
+    <div id="plan-result" class="plan-result" hidden></div>
+  </section>
+
+  <section class="sandbox" aria-labelledby="sandbox-title">
+    <h2 id="sandbox-title">Test the model</h2>
+    <p class="muted">Set the morning yourself. This is the same scoring code the forecast runs through.</p>
+    <div class="sandbox-grid">
+      <label><span class="cap">Air temperature <output id="o-temp">7</output>&nbsp;C</span>
+        <input type="range" id="s-temp" min="-2" max="30" step="0.5" value="7" />
+      </label>
+      <label><span class="cap">Dew point <output id="o-dew">6</output>&nbsp;C</span>
+        <input type="range" id="s-dew" min="-10" max="28" step="0.5" value="6" />
+      </label>
+      <label><span class="cap">Wind <output id="o-wind">4</output>&nbsp;km/h</span>
+        <input type="range" id="s-wind" min="0" max="45" step="1" value="4" />
+      </label>
+      <label><span class="cap">Visibility <output id="o-vis">400</output>&nbsp;m</span>
+        <input type="range" id="s-vis" min="100" max="10000" step="100" value="400" />
+      </label>
+      <label><span class="cap">Hour of day <output id="o-hour">06</output>:00</span>
+        <input type="range" id="s-hour" min="0" max="23" step="1" value="6" />
+      </label>
+    </div>
+    <div class="sandbox-out">
+      <span class="verdict-pill loading" id="sim-pill">--</span>
+      <span class="muted" id="sim-score">score --</span>
+      <p class="reason" id="sim-reason">Move a slider.</p>
+    </div>
+  </section>
+
+  <section class="advisory" aria-labelledby="advisory-title">
+    <h2 id="advisory-title">Evening advisory</h2>
+    <p class="muted">The message the ingest job publishes to SNS when tomorrow morning is going to be bad.</p>
+    <blockquote id="advisory-text">--</blockquote>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">How the score is built</h2>
+    <div class="how-grid">
+      <article>
+        <h3>Fog</h3>
+        <p>Dew-point depression, wind and forecast visibility. Radiation fog needs the air within about 1&nbsp;C of its dew point and wind under 12&nbsp;km/h; the hour of day shapes the moisture term, but a low visibility forecast is never suppressed by the clock.</p>
+      </article>
+      <article>
+        <h3>Cold</h3>
+        <p>Apparent temperature, the number that already includes wind chill, plus a second penalty for wind over 15&nbsp;km/h because it strips the warm layer off skin and out of clothing.</p>
+      </article>
+      <article>
+        <h3>Wet</h3>
+        <p>Rain amount and probability. Small weight for most jobs, larger for anyone whose stock or phone has to stay dry.</p>
+      </article>
+    </div>
+    <p class="muted small">The three hazards are combined with a noisy-or, not an average, so one bad hazard can reach <em>avoid</em> on its own: fog, cold and wet are separate ways to get hurt. The job sets how much each one bites, and a health sensitivity raises the hazard itself before combining. Bands: safe under 0.36, caution to 0.62, avoid above. Every number on this page came from the forecast stored by the ingest job - the API never calls the weather service itself.</p>
+  </section>
+</main>
+
+<footer>
+  <span>Built for AWS Winter Hacks, December 2026.</span>
+  <span class="muted">Forecast: Open-Meteo. Runs on Lambda, API Gateway, DynamoDB, SNS and EventBridge; the same code runs locally against moto.</span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
